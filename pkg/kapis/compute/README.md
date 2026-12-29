@@ -34,7 +34,7 @@ KT Web 在新建集群和接入已有集群时均可选择算力中心、设备�
 在 douheng 仓库根目录构建镜像，再将其发布到目标集群能访问的镜像仓库。离线环境须将镜像加入制品。示例中的地址需替换为环境内的实际地址。
 
 ```sh
-docker build -f cmd/dh-compute-agent/Dockerfile -t registry.example.com/douheng/dh-compute-agent:v1.8.0 .
+docker build -f cmd/dh-compute-agent/Dockerfile -t registry.example.com/douheng/dh-compute-agent:v1.0.0 .
 ```
 
 将 `spec.compute.agent.enabled` 设为 true，按需设置 `spec.compute.agent.image`。也可参考 `cmd/dh-compute-agent/daemonset.yaml` 独立安装，二者选一。默认使用 douheng-system、nvidia RuntimeClass、Linux 节点标签 `nvidia.com/gpu.present=true` 和 Kubelet 默认的 pod-resources 目录。需要 NVIDIA 驱动、Container Toolkit、设备插件和可用的 nvidia-smi。使用非默认目录的节点需调整 hostPath。

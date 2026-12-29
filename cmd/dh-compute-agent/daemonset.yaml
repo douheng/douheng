@@ -24,7 +24,7 @@ spec:
           effect: NoSchedule
       containers:
         - name: collector
-          image: registry.douheng.local:5000/douheng/dh-compute-agent:v1.8.0
+          image: registry.douheng.local:5000/douheng/dh-compute-agent:v1.0.0
           env:
             - name: NVIDIA_VISIBLE_DEVICES
               value: all

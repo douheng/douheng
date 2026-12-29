@@ -1,4 +1,4 @@
-# DouHeng v1.8.0 推理扩展
+# DouHeng v1.0.0 推理扩展
 
 > 脚本许可见[范围清单](../../../LICENSING.md)。传输脚本时请随包保留清单和[许可全文](../../../LICENSES/LicenseRef-PanShu-Community-1.0.txt)。离线导入无需联网激活。
 
@@ -40,7 +40,7 @@ sh import.sh registry.example.com/ai/vllm-openai
 
 ## 启用
 
-先构建并发布 v1.8.0 的 API、控制器和 Console。创建专用项目 inference 并限制模型、服务、PVC、网络入口与对话权限。仅向可信操作员开放模型和服务写权限，他们可以选择本项目任意模型 PVC 和服务公开方式。跨项目用量查询只授予平台管理员。默认使用 ClusterIP。NodePort 和 Ingress 直连引擎，不经过 Console 鉴权，需要自行配置访问控制、TLS 和网关。
+先构建并发布 v1.0.0 的 API、控制器和 Console。创建专用项目 inference 并限制模型、服务、PVC、网络入口与对话权限。仅向可信操作员开放模型和服务写权限，他们可以选择本项目任意模型 PVC 和服务公开方式。跨项目用量查询只授予平台管理员。默认使用 ClusterIP。NodePort 和 Ingress 直连引擎，不经过 Console 鉴权，需要自行配置访问控制、TLS 和网关。
 
 内置监控由 dh-installer 部署。外置 Prometheus 需配置对应的 ServiceMonitor 和记录规则，参考 dh-installer 的 roles/ks-monitor/templates 下的 inference-monitor.yaml.j2 和 compute-alerts.yaml.j2。
 
