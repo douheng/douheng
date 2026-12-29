@@ -1,0 +1,107 @@
+#
+#  Copyright 2022 The KubeSphere Authors.
+#
+#  Licensed under the Apache License, Version 2.0 (the "License");
+#  you may not use this file except in compliance with the License.
+#  You may obtain a copy of the License at
+#
+#  http://www.apache.org/licenses/LICENSE-2.0
+#
+#  Unless required by applicable law or agreed to in writing, software
+#  distributed under the License is distributed on an "AS IS" BASIS,
+#  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+#  See the License for the specific language governing permissions and
+#  limitations under the License.
+#
+
+header:
+  license:
+    spdx-id: Apache-2.0
+    copyright-owner: KubeSphere Authors
+
+    content: |
+      Copyright 2022 The KubeSphere Authors.
+  
+      Licensed under the Apache License, Version 2.0 (the "License");
+      you may not use this file except in compliance with the License.
+      You may obtain a copy of the License at
+      
+          http://www.apache.org/licenses/LICENSE-2.0
+      
+      Unless required by applicable law or agreed to in writing, software
+      distributed under the License is distributed on an "AS IS" BASIS,
+      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+      See the License for the specific language governing permissions and
+      limitations under the License.
+
+
+  paths-ignore:
+    # Exact exceptions listed in LICENSING.md
+    - 'cmd/dh-compute-agent/ascend.go'
+    - 'cmd/dh-compute-agent/main.go'
+    - 'pkg/kapis/compute/ai/accounting.go'
+    - 'pkg/kapis/compute/ai/api.go'
+    - 'pkg/kapis/compute/ai/catalog.go'
+    - 'pkg/kapis/compute/ai/controller.go'
+    - 'pkg/kapis/compute/ai/deployment.go'
+    - 'pkg/kapis/compute/ai/portal.go'
+    - 'pkg/kapis/compute/ai/settings.go'
+    - 'pkg/kapis/compute/ai/studio.go'
+    - 'pkg/kapis/compute/ai/usage.go'
+    - 'pkg/kapis/compute/assignments.go'
+    - 'pkg/kapis/compute/capacity.go'
+    - 'pkg/kapis/compute/cardusage/usage.go'
+    - 'pkg/kapis/compute/compute.go'
+    - 'pkg/kapis/compute/faults.go'
+    - 'pkg/kapis/compute/governance.go'
+    - 'pkg/kapis/compute/inspection.go'
+    - 'pkg/kapis/compute/maintenance.go'
+    - 'pkg/kapis/compute/maintenance_jobs.go'
+    - 'pkg/kapis/compute/npu.go'
+    - 'pkg/kapis/compute/observations.go'
+    - 'pkg/kapis/compute/operations.go'
+    - 'pkg/kapis/native/alarms.go'
+    - 'pkg/kapis/native/audit.go'
+    - 'pkg/kapis/native/changes.go'
+    - 'pkg/kapis/native/connection.go'
+    - 'pkg/kapis/native/drain.go'
+    - 'pkg/kapis/native/enhance.go'
+    - 'pkg/kapis/native/gateway.go'
+    - 'pkg/kapis/native/history.go'
+    - 'pkg/kapis/native/permissions.go'
+    - 'pkg/kapis/native/registry.go'
+    - 'pkg/kapis/native/relay.go'
+    - 'pkg/kapis/native/session.go'
+    - 'pkg/kapis/native/trend.go'
+    - 'api'
+    - 'build'
+    - 'docs'
+    - 'config'
+    - 'test'
+    - 'install'
+    - 'hack'
+    - 'vendor'
+    - 'staging'
+    - 'LICENSE'
+    - 'OWNERS'
+    - 'Makefile'
+    - 'pkg/client/**'
+    - 'pkg/simple/client/**'
+    - '**/*.md'
+    - '**/*.json'
+    - '**/go.mod'
+    - '**/go.sum'
+    - '.github/**'
+    - '.gitignore'
+    - '.gitattributes'
+    - 'pkg/controller/application/status.go'
+    - '.golangci.yaml'
+
+  comment: on-failure
+  license-location-threshold: 80
+
+  language:
+    Go:
+      extensions:
+        - ".go"
+      comment_style_id: SlashAsterisk

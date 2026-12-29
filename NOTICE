@@ -1,0 +1,12 @@
+PanShu Core (磐枢)
+Based on KubeSphere
+https://github.com/kubesphere/kubesphere
+
+PanShu contributors modified this distribution in 2026.
+Multi-cluster operations, GPU/NPU monitoring and inference service APIs.
+See MODIFICATIONS.md for the comparison baseline and changes.
+Original attribution and licensing notices remain applicable.
+This notice is informational and does not change the license.
+
+Licensing scope for this distribution is documented in LICENSING.md.
+The separate PanShu Community License applies only to identified original portions.

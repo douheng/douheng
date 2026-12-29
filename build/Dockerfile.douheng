@@ -1,0 +1,48 @@
+ARG GO_IMAGE=golang:1.27.3-alpine
+ARG RUNTIME_IMAGE=alpine:latest
+FROM ${GO_IMAGE} AS builder
+WORKDIR /workspace
+COPY . .
+# Windows checkouts may materialize the upstream vendor links as text files.
+RUN for module in api client-go utils; do \
+      if [ -f "vendor/kubesphere.io/$module" ] && [ ! -d "vendor/kubesphere.io/$module" ]; then \
+        rm "vendor/kubesphere.io/$module" && \
+        ln -s "../../staging/src/kubesphere.io/$module" "vendor/kubesphere.io/$module"; \
+      fi; \
+    done
+ENV CGO_ENABLED=0
+ARG DOUHENG_VERSION
+ARG GIT_COMMIT=unknown
+ARG BUILD_DATE=unknown
+# Product image version is independent from the upstream API feature version.
+RUN --mount=type=cache,target=/root/.cache/go-build \
+    go build -mod=vendor -p 2 -trimpath -ldflags="-s -w -X kubesphere.io/kubesphere/pkg/version.gitVersion=v3.4.1 -X kubesphere.io/kubesphere/pkg/version.productVersion=${DOUHENG_VERSION} -X kubesphere.io/kubesphere/pkg/version.gitCommit=${GIT_COMMIT} -X kubesphere.io/kubesphere/pkg/version.buildDate=${BUILD_DATE}" -o /out/ks-apiserver ./cmd/ks-apiserver && \
+    go build -mod=vendor -p 2 -trimpath -ldflags="-s -w -X kubesphere.io/kubesphere/pkg/version.gitVersion=v3.4.1 -X kubesphere.io/kubesphere/pkg/version.productVersion=${DOUHENG_VERSION} -X kubesphere.io/kubesphere/pkg/version.gitCommit=${GIT_COMMIT} -X kubesphere.io/kubesphere/pkg/version.buildDate=${BUILD_DATE}" -o /out/ks-controller-manager ./cmd/controller-manager
+
+# Keep dependency attribution with both runtime targets.
+RUN mkdir -p /third-party && find vendor -type f \
+    \( -iname 'license*' -o -iname 'notice*' -o -iname 'copying*' -o -iname 'copyright*' \) \
+    -exec sh -c 'for f do mkdir -p "/third-party/$(dirname "$f")" && cp "$f" "/third-party/$f" || exit 1; done' sh {} +
+
+FROM ${RUNTIME_IMAGE} AS runtime
+RUN apk add --no-cache ca-certificates tzdata
+COPY LICENSE /LICENSE
+COPY RELEASE.md LICENSING.md COMMERCIAL.md LICENSE NOTICE COPYRIGHT SUPPLEMENT.md TRADEMARK.md MODIFICATIONS.md THIRD_PARTY_NOTICES.md /usr/share/doc/douheng/
+
+COPY --from=builder /third-party/ /usr/share/doc/douheng/third-party/
+COPY LICENSES/ /usr/share/doc/douheng/LICENSES/
+
+FROM runtime AS apiserver
+COPY --from=builder /out/ks-apiserver /usr/local/bin/ks-apiserver
+EXPOSE 9090
+ENTRYPOINT ["ks-apiserver"]
+
+FROM runtime AS controller-manager
+COPY --from=builder /out/ks-controller-manager /usr/local/bin/ks-controller-manager
+ADD --checksum=sha256:169ed5d53089d19c44374cba0e985066f9f049050ef267a82cb018f98584e2da https://github.com/kubernetes/ingress-nginx/releases/download/helm-chart-4.2.5/ingress-nginx-4.2.5.tgz /tmp/ingress-nginx.tgz
+COPY config/watches.yaml /var/helm-charts/watches.yaml
+COPY config/gateway/ /var/helm-charts/gateway/
+RUN ln -s ks-controller-manager /usr/local/bin/controller-manager && \
+    tar -xzf /tmp/ingress-nginx.tgz -C /var/helm-charts && \
+    rm /tmp/ingress-nginx.tgz
+ENTRYPOINT ["ks-controller-manager"]

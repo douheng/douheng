@@ -1,0 +1,49 @@
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: dh-compute-agent
+  namespace: douheng-system
+spec:
+  selector:
+    matchLabels:
+      app: dh-compute-agent
+  template:
+    metadata:
+      labels:
+        app: dh-compute-agent
+    spec:
+      hostPID: true
+      automountServiceAccountToken: false
+      runtimeClassName: nvidia
+      nodeSelector:
+        nvidia.com/gpu.present: "true"
+        kubernetes.io/os: linux
+      tolerations:
+        - key: nvidia.com/gpu
+          operator: Exists
+          effect: NoSchedule
+      containers:
+        - name: collector
+          image: registry.douheng.local:5000/douheng/dh-compute-agent:v1.8.0
+          env:
+            - name: NVIDIA_VISIBLE_DEVICES
+              value: all
+            - name: NVIDIA_DRIVER_CAPABILITIES
+              value: utility
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests: {cpu: 10m, memory: 24Mi}
+            limits: {cpu: 250m, memory: 128Mi}
+          volumeMounts:
+            - name: podresources
+              mountPath: /var/lib/kubelet/pod-resources
+              readOnly: true
+      volumes:
+        - name: podresources
+          hostPath:
+            path: /var/lib/kubelet/pod-resources
+            type: Directory

@@ -1,0 +1,66 @@
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: dh-compute-agent-ascend
+  namespace: douheng-system
+spec:
+  selector:
+    matchLabels:
+      app: dh-compute-agent-ascend
+  template:
+    metadata:
+      labels:
+        app: dh-compute-agent-ascend
+    spec:
+      hostPID: true
+      automountServiceAccountToken: false
+      runtimeClassName: ascend
+      nodeSelector:
+        node.kubernetes.io/npu.chip.name: Ascend950DT
+        kubernetes.io/os: linux
+      tolerations:
+        - key: huawei.com/npu
+          operator: Exists
+          effect: NoSchedule
+      containers:
+        - name: collector
+          image: "registry.douheng.local:5000/douheng/dh-compute-agent:v1.8.0"
+          env:
+            - name: COMPUTE_VENDOR
+              value: ascend
+            # Ascend runtime injects npu-smi and driver libraries from base.list.
+            - name: ASCEND_VISIBLE_DEVICES
+              value: "0,1,2,3,4,5,6,7"
+            - name: LD_LIBRARY_PATH
+              value: /usr/local/Ascend/driver/lib64/driver:/usr/local/Ascend/driver/lib64/common:/usr/local/dcmi:/opt/urma
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests: {cpu: 10m, memory: 24Mi}
+            limits: {cpu: 250m, memory: 128Mi}
+          volumeMounts:
+            - name: urma
+              mountPath: /opt/urma/liburma.so.0
+              readOnly: true
+            - name: urma-common
+              mountPath: /opt/urma/liburma_common.so.0
+              readOnly: true
+            - name: podresources
+              mountPath: /var/lib/kubelet/pod-resources
+              readOnly: true
+      volumes:
+        - name: urma
+          hostPath:
+            path: /usr/lib64/liburma.so.0
+            type: File
+        - name: urma-common
+          hostPath:
+            path: /usr/lib64/liburma_common.so.0
+            type: File
+        - name: podresources
+          hostPath:
+            path: /var/lib/kubelet/pod-resources
+            type: Directory
