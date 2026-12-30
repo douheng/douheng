@@ -1,200 +1,84 @@
-# DouHeng Core · 斗衡
-
-Multi-cluster operations, GPU/NPU monitoring and inference service APIs. Derived from [KubeSphere](https://github.com/kubesphere/kubesphere). Mixed licensing. [Apache 2.0](LICENSE) applies by default. [Listed original components](LICENSING.md) are source-available for free internal use. Commercial redistribution of those components requires permission under the new terms. Existing grants are preserved.
-
-[项目仓库](https://github.com/gjing1st/panshu) · [版权](COPYRIGHT) · [归属声明](NOTICE) · [修改记录](MODIFICATIONS.md) · [第三方来源](THIRD_PARTY_NOTICES.md) · [许可范围](LICENSING.md) · [商业使用](COMMERCIAL.md) · [补充说明](SUPPLEMENT.md) · [品牌使用](TRADEMARK.md)
-
-> The following upstream documentation is retained for reference. Its release links, images, installation commands and support channels may target KubeSphere.
-
----
-
 <p align="center">
-<a href="https://kubesphere.io/"><img src="docs/images/kubesphere-icon.gif" alt="banner" width="200px"></a>
+  <img src="docs/images/douheng-icon.svg" width="88" alt="斗衡标志">
 </p>
 
+<h1 align="center">斗衡 DouHeng</h1>
+<p align="center"><strong>云原生与智算一体化管理平台</strong></p>
 <p align="center">
-<b>The container platform tailored for <i>Kubernetes multi-cloud, datacenter, and edge</i> management</b>
+  <a href="https://douheng.cn/">官方网站</a> ·
+  <a href="https://docs.douheng.cn/docs/">使用文档</a> ·
+  <a href="https://docs.douheng.cn/docs/v1.0/start.html">快速开始</a> ·
+  <a href="https://github.com/douheng/douheng/issues">反馈问题</a>
 </p>
 
-<p align=center>
-<a href="https://goreportcard.com/report/github.com/kubesphere/kubesphere"><img src="https://goreportcard.com/badge/github.com/kubesphere/kubesphere" alt="A+"></a>
-<a href="https://hub.docker.com/r/kubesphere/ks-installer"><img src="https://img.shields.io/docker/pulls/kubesphere/ks-installer"></a>
-<a href="https://github.com/kubesphere/kubesphere/issues?q=is%3Aissue+is%3Aopen+sort%3Aupdated-desc+label%3A%22good+first+issue%22"><img src="https://img.shields.io/github/issues/kubesphere/kubesphere/good%20first%20issue?logo=github" alt="good first issue"></a>
-<a href="https://twitter.com/intent/follow?screen_name=KubeSphere"><img src="https://img.shields.io/twitter/follow/KubeSphere?style=social" alt="follow on Twitter"></a>
-<a href="https://join.slack.com/t/kubesphere/shared_invite/zt-1ilxbsp39-t4ES4xn5OI0eF5hvOoAhEw"><img src="https://img.shields.io/badge/Slack-2000%2B-blueviolet?logo=slack&amp;logoColor=white"></a>
-<a href="https://www.youtube.com/channel/UCyTdUQUYjf7XLjxECx63Hpw"><img src="https://img.shields.io/youtube/channel/subscribers/UCyTdUQUYjf7XLjxECx63Hpw?style=social"></a>
-</p>
+斗衡在一个控制台里管理 Kubernetes 集群、容器应用和 GPU、NPU 资源。运维人员可以从集群概览定位到节点、设备和占用资源的容器。模型团队可以选择项目存储和推理运行时，部署模型并验证服务接口。
 
+本仓库提供斗衡 **v1.0.0** 的 API 服务、控制器和算力采集组件。控制台和安装器分别维护在独立仓库中。
 
-----
+## 快速安装
 
-## What is KubeSphere
+| 当前环境 | 在 KT Web 中选择 | 操作指南 |
+| --- | --- | --- |
+| 准备了 Linux 主机，尚未安装 Kubernetes | 新建集群 | [从零部署 Kubernetes 和斗衡](https://docs.douheng.cn/docs/v1.0/kt-web.html) |
+| 已有可用的 Kubernetes 集群 | 在已有集群上安装斗衡 | [检测集群并复用私有仓库](https://docs.douheng.cn/docs/v1.0/existing.html) |
+| 已有斗衡管理端，希望再接入集群 | 进入控制台的多集群管理 | [选择集群接入方式](https://docs.douheng.cn/docs/v1.0/multicluster.html) |
 
-> English | [中文](README_zh.md)
+### 启动安装向导
 
-[KubeSphere](https://kubesphere.io/) is a **distributed operating system for cloud-native application management**, using [Kubernetes](https://kubernetes.io) as its kernel. It provides a plug-and-play architecture, allowing third-party applications to be seamlessly integrated into its ecosystem. KubeSphere is also a multi-tenant container platform with full-stack automated IT operation and streamlined DevOps workflows. It provides developer-friendly wizard web UI, helping enterprises to build out a more robust and feature-rich platform, which includes most common functionalities needed for enterprise Kubernetes strategy, see [Feature List](#features) for details.
+在 Linux 安装机上准备匹配架构的 KT 和配套镜像。离线安装时，将 KT 压缩包、离线制品和校验清单放在同一目录，只解压 KT。以下示例适用于 AMD64 安装机，使用 root 执行。
 
-The following screenshots give a close insight into KubeSphere. Please check [What is KubeSphere](https://kubesphere.io/docs/introduction/what-is-kubesphere/) for further information.
-
-<table>
-  <tr>
-      <td width="50%" align="center"><b>Workbench</b></td>
-      <td width="50%" align="center"><b>Project Resources</b></td>
-  </tr>
-  <tr>
-     <td><img src="docs/images/console.png"/></td>
-     <td><img src="docs/images/project.png"/></td>
-  </tr>
-  <tr>
-      <td width="50%" align="center"><b>CI/CD Pipeline</b></td>
-      <td width="50%" align="center"><b>App Store</b></td>
-  </tr>
-  <tr>
-     <td><img src="docs/images/cicd.png"/></td>
-     <td><img src="docs/images/app-store.png"/></td>
-  </tr>
-</table>
-
-## Demo environment
-
-🎮 [KubeSphere Lite](https://kubesphere.cloud/en/console/managed-cluster/) provides you with free, stable, and out-of-the-box managed cluster service. After registration and login, you can easily create a K8s cluster with KubeSphere installed in only 5 seconds and experience feature-rich KubeSphere.
-
-🖥 You can view the [Demo Video](https://youtu.be/YxZ1YUv0CYs) to get started with KubeSphere.
-## Features
-
-<details>
-  <summary><b>🕸 Provisioning Kubernetes Cluster</b></summary>
-  Support deploy Kubernetes on any infrastructure, support online and air-gapped installation. <a href="https://kubesphere.io/docs/installing-on-linux/introduction/intro/">Learn more</a>.
-  </details>
-
-<details>
-  <summary><b>🔗 Kubernetes Multi-cluster Management</b></summary>
-  Provide a centralized control plane to manage multiple Kubernetes clusters, and support the ability to propagate an app to multiple K8s clusters across different cloud providers.
-  </details>
-
-<details>
-  <summary><b>🤖 Kubernetes DevOps</b></summary>
-  Provide GitOps-based CD solutions and use Argo CD to provide the underlying support, collecting CD status information in real time. With the mainstream CI engine Jenkins integrated, DevOps has never been easier. <a href="https://kubesphere.io/devops/">Learn more</a>.
-  </details>
-
-<details>
-  <summary><b>🔎 Cloud Native Observability</b></summary>
-  Multi-dimensional monitoring, events and auditing logs are supported; multi-tenant log query and collection, alerting and notification are built-in. <a href="https://kubesphere.io/observability/">Learn more</a>.
-  </details>
-
-<details>
-  <summary><b>🧩 Service Mesh (Istio-based)</b></summary>
-  Provide fine-grained traffic management, observability and tracing for distributed microservice applications, provides visualization for traffic topology. <a href="https://kubesphere.io/service-mesh/">Learn more</a>.
-  </details>
-
-<details>
-  <summary><b>💻 App Store</b></summary>
-  Provide an App Store for Helm-based applications, and offer application lifecycle management on Kubernetes platform. <a href="https://kubesphere.io/docs/pluggable-components/app-store/">Learn more</a>.
-  </details>
-
-<details>
-  <summary><b>💡 Edge Computing Platform</b></summary>
-  KubeSphere integrates <a href="https://kubeedge.io/en/">KubeEdge</a> to enable users to deploy applications on the edge devices and view logs and monitoring metrics of them on the console. <a href="https://kubesphere.io/docs/pluggable-components/kubeedge/">Learn more</a>.
-  </details>
-
-<details>
-  <summary><b>📊 Metering and Billing</b></summary>
-  Track resource consumption at different levels on a unified dashboard, which helps you make better-informed decisions on planning and reduce the cost. <a href="https://kubesphere.io/docs/toolbox/metering-and-billing/view-resource-consumption/">Learn more</a>.
-  </details>
-
-<details>
-  <summary><b>🗃 Support Multiple Storage and Networking Solutions</b></summary>
-  <li>Support GlusterFS, CephRBD, NFS, LocalPV solutions, and provide CSI plugins to consume storage from multiple cloud providers.</li><li>Provide Load Balancer Implementation <a href="https://github.com/kubesphere/openelb">OpenELB</a> for Kubernetes in bare-metal, edge, and virtualization.</li><li> Provides network policy and Pod IP pools management, support Calico, Flannel, Kube-OVN</li>.</li>.
-  </details>
-
-<details>
-  <summary><b>🏘 Multi-tenancy</b></summary>
-  Provide unified authentication with fine-grained roles and three-tier authorization system, and support AD/LDAP authentication.
-  </details>
-
-<details>
-  <summary><b>🧠 GPU Workloads Scheduling and Monitoring</b></summary>
-  Create GPU workloads on the GUI, schedule GPU resources, and manage GPU resource quotas by tenant.
-  </details>
-
-
-## Architecture
-
-KubeSphere uses a loosely-coupled architecture that separates the [frontend](https://github.com/kubesphere/console) from the [backend](https://github.com/kubesphere/kubesphere). External systems can access the components of the backend through the REST APIs. 
-
-![Architecture](docs/images/architecture.png)
-
-----
-
-## Latest release
-
-🎉 KubeSphere 3.3.2 was released! It brings enhancements and better user experience, see the [Release Notes For 3.3.2](https://kubesphere.io/docs/release/release-v332/) for the updates.
-## Installation
-
-KubeSphere can run anywhere from on-premise datacenter to any cloud to edge. In addition, it can be deployed on any version-compatible Kubernetes cluster. The installer will start a minimal installation by default, you can [enable other pluggable components before or after installation](https://kubesphere.io/docs/quick-start/enable-pluggable-components/).
-### Quick start
-#### Installing on K8s/K3s
-
-Ensure that your cluster has installed Kubernetes v1.19.x, v1.20.x, v1.21.x, * v1.22.x, * v1.23.x, or * v1.24.x. For Kubernetes versions with an asterisk, some features of edge nodes may be unavailable due to incompatibility. Therefore, if you want to use edge nodes, you are advised to install Kubernetes v1.21.x or earlier.
-Run the following commands to install KubeSphere on an existing Kubernetes cluster:
-
-```yaml
-kubectl apply -f https://github.com/kubesphere/ks-installer/releases/download/v3.3.1/kubesphere-installer.yaml
-   
-kubectl apply -f https://github.com/kubesphere/ks-installer/releases/download/v3.3.1/cluster-configuration.yaml
-```
-#### All-in-one
-
-👨‍💻 No Kubernetes? You can use [KubeKey](https://github.com/kubesphere/kubekey) to install both KubeSphere and Kubernetes/K3s in single-node mode on your Linux machine. Let's take K3s as an example:
-
-```yaml
-# Download KubeKey
-curl -sfL https://get-kk.kubesphere.io | VERSION=v2.3.0 sh -
-# Make kk executable
-chmod +x kk
-# Create a cluster
-./kk create cluster --with-kubernetes v1.21.4-k3s --with-kubesphere v3.3.1
+```sh
+sha256sum -c SHA256SUMS
+tar -xzf kt-amd64.tar.gz
+chmod +x kt
+./kt web --bind 127.0.0.1 --port 9680
 ```
 
-Sign in as `admin`. Existing accounts keep their credentials. See [bootstrap instructions](RELEASE.md) for new accounts.
+在安装机浏览器打开 `http://127.0.0.1:9680/`。远程管理时，可在本机执行 `ssh -L 9680:127.0.0.1:9680 root@安装机地址`，保持连接并在本机打开同一地址。
 
-```yaml
-kubectl logs -n kubesphere-system $(kubectl get pod -n kubesphere-system -l 'app in (ks-install, ks-installer)' -o jsonpath='{.items[0].metadata.name}') -f
-``` 
-### KubeSphere for hosted Kubernetes services
+- **新建集群**　选择与制品匹配的 Kubernetes 版本，勾选斗衡，添加节点并校验 SSH。配置镜像仓库、选择离线包并核对 YAML，点击 **安装 Kubernetes 和斗衡**。
+- **已有集群**　启动向导前，用 `kubectl config current-context` 和 `kubectl get nodes` 核对目标集群。确认节点就绪后，复用已有私有仓库或配置新仓库。根据镜像准备情况选择是否推送制品，再点击 **安装斗衡**。
 
-KubeSphere is hosted on the following cloud providers, and you can try KubeSphere by one-click installation on their hosted Kubernetes services. 
+### 登录与验收
 
-- [KubeSphere for Amazon EKS](https://aws.amazon.com/quickstart/architecture/qingcloud-kubesphere/)
-- [KubeSphere for Azure AKS](https://market.azure.cn/marketplace/apps/qingcloud.kubesphere)
-- [KubeSphere for DigitalOcean Kubernetes](https://marketplace.digitalocean.com/apps/kubesphere)
-- [KubeSphere on QingCloud AppCenter(QKE)](https://www.qingcloud.com/products/kubesphereqke)
+等待斗衡组件完成校验，点击成功页的 **登录斗衡**。本版全新安装且未指定密码时，默认账号为 `admin`，默认密码为 `P@88w0rd`。请在受信任的管理网络内完成首次登录，立即改密并关闭 KT Web。升级和保留账号重装时沿用原密码。
 
-You can also install KubeSphere on other hosted Kubernetes services within minutes, see the [step-by-step guides](https://kubesphere.io/docs/installing-on-kubernetes/) to get started.
+```sh
+kubectl get nodes
+kubectl -n douheng-system get deploy,svc
+kubectl get pvc -A
+```
 
-> 👨‍💻 No internet access? Refer to the [Air-gapped Installation on Kubernetes](https://kubesphere.io/docs/installing-on-kubernetes/on-prem-kubernetes/install-ks-on-linux-airgapped/) or [Air-gapped Installation on Linux](https://kubesphere.io/docs/installing-on-linux/introduction/air-gapped-installation/) for instructions on how to use private registry to install KubeSphere.
-## Guidance, discussion, contribution, and support
+检查节点是否全部 Ready，确认 API、控制器和控制台的可用副本数符合预期。启用监控后，检查相关 PVC 是否已绑定。详见[安装验收](https://docs.douheng.cn/docs/v1.0/verify.html)和[离线升级说明](RELEASE.md)。
 
-We :heart: your contribution. The [community](https://github.com/kubesphere/community) walks you through how to get started contributing KubeSphere. The [development guide](https://github.com/kubesphere/community/tree/master/developer-guide/development) explains how to set up development environment.
+## 算力中心
 
-- [Slack Channel](https://join.slack.com/t/kubesphere/shared_invite/enQtNTE3MDIxNzUxNzQ0LTZkNTdkYWNiYTVkMTM5ZThhODY1MjAyZmVlYWEwZmQ3ODQ1NmM1MGVkNWEzZTRhNzk0MzM5MmY4NDc3ZWVhMjE)
-- [Youtube](https://www.youtube.com/channel/UCyTdUQUYjf7XLjxECx63Hpw)
-- [Twitter](https://twitter.com/KubeSphere)
+下图展示一个拥有 16 个节点、128 张昇腾 950DT 整卡的集群。资源分配表按 Kubernetes 请求统计，图中的 100% 表示整卡已全部分配。查看实际负载时，可切换平均利用率、显存使用率、最高温度和总功耗，再进入单卡监控。
 
-:hugs: Please submit any KubeSphere bugs, issues, and feature requests to [KubeSphere GitHub Issue](https://github.com/kubesphere/kubesphere/issues).
+[![昇腾 950DT 集群资源分配及最近一小时总功耗](docs/images/ascend950dt-power.png)](https://docs.douheng.cn/docs/v1.0/npu.html#ascend950dt)
 
-:heart_decoration: The KubeSphere team also provides efficient official ticket support to respond in hours. For more information, click [KubeSphere Online Support](https://kubesphere.cloud/en/ticket/).
+## 功能与操作指南
 
-## Who are using KubeSphere
+| 功能 | 常用操作 |
+| --- | --- |
+| [异构算力](https://docs.douheng.cn/docs/v1.0/capacity.html) | 查看 GPU、NPU 型号和可分配量，核对单卡使用情况与容器归属 |
+| [模型推理](https://docs.douheng.cn/docs/v1.0/models.html) | 导入模型权重、部署推理服务，验证对话和 API 调用 |
+| [运维中心](https://docs.douheng.cn/docs/v1.0/ops.html) | 检查集群健康、诊断 Pod、保存日志快照并维护节点 |
+| [多集群管理](https://docs.douheng.cn/docs/v1.0/multicluster.html) | 接入成员集群，核对连接、节点和项目权限 |
+| [容器应用](https://docs.douheng.cn/docs/v1.0/app.html) | 部署工作负载，配置服务、存储和项目访问权限 |
+| [离线部署](https://docs.douheng.cn/docs/v1.0/offline.html) | 准备离线制品，使用 Zot 等私有仓库分发镜像 |
 
-The [user case studies](https://kubesphere.io/case/) page includes the user list of the project. You can [leave a comment](https://github.com/kubesphere/kubesphere/issues/4123) to let us know your use case.
-## Landscapes
+## 源码与贡献
 
-<p align="center">
-<br/><br/>
-<img src="https://landscape.cncf.io/images/left-logo.svg" width="150"/>&nbsp;&nbsp;<img src="https://landscape.cncf.io/images/right-logo.svg" width="200"/>&nbsp;&nbsp;
-<br/><br/>
-KubeSphere is a member of CNCF and a <a href="https://www.cncf.io/certification/software-conformance/#logos">Kubernetes Conformance Certified platform
-</a>, which enriches the <a href="https://landscape.cncf.io/?landscape=observability-and-analysis&license=apache-license-2-0">CNCF CLOUD NATIVE Landscape.
-</a>
-</p>
+- [API 服务](cmd/ks-apiserver) · [控制器](cmd/controller-manager) · [算力采集](cmd/dh-compute-agent)
+- [控制台](https://github.com/douheng/console) · [安装器](https://github.com/douheng/installer) · [核心镜像构建文件](build/Dockerfile.douheng)
+
+提交问题时，请附上斗衡和 Kubernetes 版本、节点架构、复现步骤与脱敏日志。请勿上传 kubeconfig、私钥、令牌或真实登录凭据。
+
+## 上游致谢与许可
+
+斗衡基于 [KubeSphere v3.4.1](https://github.com/kubesphere/kubesphere/tree/v3.4.1) 开发，感谢上游社区及贡献者。部分 API、目录和配置字段保留上游名称以兼容已有集群。
+
+本仓库默认采用 [Apache License 2.0](LICENSE)。[许可范围](LICENSING.md)列明的原创组件适用单独条款，部分历史文件保留原项目名称 PanShu（磐枢）。控制台使用其仓库中列明的 AGPL 条款。
+
+[版权](COPYRIGHT) · [归属声明](NOTICE) · [修改记录](MODIFICATIONS.md) · [第三方来源](THIRD_PARTY_NOTICES.md) · [商业使用](COMMERCIAL.md) · [补充说明](SUPPLEMENT.md) · [品牌使用](TRADEMARK.md)
