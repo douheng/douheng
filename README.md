@@ -57,6 +57,14 @@ kubectl get pvc -A
 
 [![昇腾 950DT 集群资源分配及最近一小时总功耗](docs/images/ascend950dt-power.png)](https://docs.douheng.cn/docs/v1.0/npu.html#ascend950dt)
 
+## 集群健康与故障诊断
+
+**节点全部 Ready，应用就能正常提供服务吗？** 下图中 3 个节点全部就绪，但 151 个 Deployment 中有 42 个被标记为异常。展开「健康评分依据」可以查看各项扣分，再用项目名或资源名缩小排查范围。
+
+[![斗衡集群健康概览，展示节点、工作负载、容器组和资源余量](docs/images/cluster-health.jpg)](https://docs.douheng.cn/docs/v1.0/diagnose.html)
+
+在 [运维中心](https://docs.douheng.cn/docs/v1.0/ops.html) 打开「故障诊断 → 异常中心」，找到对应的工作负载，核对异常 Pod 的事件和容器日志。若事件提示资源不足，再对照[资源趋势](https://github.com/douheng/console#资源使用趋势)和目标节点的可分配量，检查调度请求。
+
 ## 功能与操作指南
 
 | 功能 | 常用操作 |
