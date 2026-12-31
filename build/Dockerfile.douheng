@@ -11,7 +11,7 @@ RUN for module in api client-go utils; do \
       fi; \
     done
 ENV CGO_ENABLED=0
-ARG DOUHENG_VERSION=v1.0.0
+ARG DOUHENG_VERSION=v1.1.0
 ARG GIT_COMMIT=unknown
 ARG BUILD_DATE=unknown
 # Product image version is independent from the upstream API feature version.
