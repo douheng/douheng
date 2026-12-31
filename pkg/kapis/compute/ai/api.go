@@ -200,6 +200,26 @@ func number(s sample) (float64, bool) {
 	n, e := strconv.ParseFloat(fmt.Sprint(s.Value[1]), 64)
 	return n, e == nil && !math.IsInf(n, 0) && !math.IsNaN(n)
 }
+
+// Keep the per-request mean separate from the distribution of token gaps.
+func latencyQueries(filter string) map[string]string {
+	mean := func(metric string) string {
+		rate := func(suffix string) string {
+			return "sum(rate(vllm:" + metric + suffix + filter + "[5m]))"
+		}
+		return "(1000*" + rate("_sum") + "/" + rate("_count") + ")"
+	}
+	p95 := func(metric string) string {
+		return "1000*histogram_quantile(0.95,sum by (le) (rate(vllm:" + metric + "_bucket" + filter + "[5m])))"
+	}
+	return map[string]string{
+		"tpot":        mean("inter_token_latency_seconds") + " or " + mean("time_per_output_token_seconds"),
+		"requestTpot": mean("request_time_per_output_token_seconds"),
+		"ttftP95":     p95("time_to_first_token_seconds"),
+		"gapP95":      p95("inter_token_latency_seconds") + " or " + p95("time_per_output_token_seconds"),
+	}
+}
+
 func metrics(r *restful.Request, w *restful.Response, api client.Client) {
 	ns, name := r.PathParameter("namespace"), r.PathParameter("name")
 	if !enabled(r, api, ns) || len(validation.IsDNS1123Label(name)) > 0 {
@@ -216,7 +236,9 @@ func metrics(r *restful.Request, w *restful.Response, api client.Client) {
 		"output":  rate("generation_tokens_total"),
 		"rps":     rate("request_success_total"),
 		"ttft":    "1000*" + rate("time_to_first_token_seconds_sum") + "/" + rate("time_to_first_token_seconds_count"),
-		"tpot":    "1000*" + rate("time_per_output_token_seconds_sum") + "/" + rate("time_per_output_token_seconds_count"),
+	}
+	for key, expr := range latencyQueries(filter) {
+		expressions[key] = expr
 	}
 	httpRate := func(status string) string {
 		return "sum(rate(http_requests_total" + strings.TrimSuffix(filter, "}") + `,handler=~"/v1/.*",status=~"` + status + `"}[5m]))`

@@ -90,6 +90,14 @@ func Start(m manager.Manager) error {
 		return err
 	}
 
+	if os.Getenv("DOUHENG_AGENT_DISCOVERY") == "true" && os.Getenv("DOUHENG_SYSTEM_NAMESPACE") != "" {
+		if err := m.Add(manager.RunnableFunc(func(ctx context.Context) error {
+			discoverAgents(ctx, api, os.Getenv("DOUHENG_SYSTEM_NAMESPACE"))
+			return nil
+		})); err != nil {
+			return err
+		}
+	}
 	return m.Add(manager.RunnableFunc(func(ctx context.Context) error {
 		for ctx.Err() == nil {
 			cfg, err := loadSettings(ctx, api)

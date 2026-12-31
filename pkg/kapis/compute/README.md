@@ -29,6 +29,14 @@ KT Web 在新建集群和接入已有集群时均可选择算力中心、设备�
 
 使用外部 Prometheus 时，需单独核对 `douheng.accounting` 规则。NPU 利用率按 `node`、`id` 去重，以 `exported_namespace`、`pod_name` 和节点匹配申请记录。缺少归属标签时只累计分配卡时。
 
+### v1.1.0 算力概览与推理监控
+
+管理员在算力概览选择 GPU 或 NPU，可按资源池和单 Pod 卡数查看热力图。可容纳节点数按每台节点的 eligible 与 singlePodMax 计算。比如两台各剩 3 卡的节点无法放置一个 4 卡 Pod，零散卡共 6 张。若节点剩 6 卡但单 Pod 上限为 2，按受限 6 卡统计，不重复计入零散卡。容量接口缺失时仍展示采样，缺样不补零。
+
+当整卡采集数量与注册数一致、没有分区且只有一种资源时，用有进程、利用率大于零或显存使用至少 1 GiB 的设备数与分配数对照。出现差异请点击单卡核对 Kubelet 分配、进程和采样时间。该提示不能证明进程来自集群外，也不触发关机或驱逐。
+
+推理监控新增首 Token 和输出间隔的 5 分钟 P95，要求 Prometheus 保留对应 histogram bucket。平均输出间隔优先使用 inter_token_latency_seconds，缺失时兼容 time_per_output_token_seconds。按请求平均耗时单独使用 request_time_per_output_token_seconds。旧运行时未提供的指标显示横线。
+
 ### 设备采集
 
 在 douheng 仓库根目录构建镜像，再将其发布到目标集群能访问的镜像仓库。离线环境须将镜像加入制品。示例中的地址需替换为环境内的实际地址。
@@ -39,7 +47,11 @@ docker build -f cmd/dh-compute-agent/Dockerfile -t registry.example.com/douheng/
 
 将 `spec.compute.agent.enabled` 设为 true，按需设置 `spec.compute.agent.image`。也可参考 `cmd/dh-compute-agent/daemonset.yaml` 独立安装，二者选一。默认使用 douheng-system、nvidia RuntimeClass、Linux 节点标签 `nvidia.com/gpu.present=true` 和 Kubelet 默认的 pod-resources 目录。需要 NVIDIA 驱动、Container Toolkit、设备插件和可用的 nvidia-smi。使用非默认目录的节点需调整 hostPath。
 
-启用采集器后，Helm 安装或升级时查询 Node 和 RuntimeClass。仅选择标签和设备容量匹配的 Linux 节点，要求对应的 RuntimeClass 已注册。NVIDIA 需要 nvidia.com/gpu 容量大于 0，950DT 需要 huawei.com/npu 容量为 8。混合集群使用同一镜像地址，按厂商分别创建 DaemonSet。不同 CPU 架构需使用多架构镜像。增加节点、补齐标签或设备插件就绪后需重新执行升级以刷新节点名单。离线 helm template 无法查询集群，不生成采集器；可用 helm template --dry-run=server 联机预览。
+启用采集器后，Helm 安装或升级时查询 Node 和 RuntimeClass。仅选择标签和设备容量匹配的 Linux 节点，要求对应的 RuntimeClass 已注册。NVIDIA 需要 nvidia.com/gpu 容量大于 0，950DT 需要 huawei.com/npu 容量为 8。混合集群使用同一镜像地址，按厂商分别创建 DaemonSet。不同 CPU 架构需使用多架构镜像。默认情况下，增加节点、补齐标签或设备插件就绪后需重新执行升级以刷新节点名单。离线 helm template 无法查询集群，不生成采集器；可用 helm template --dry-run=server 联机预览。
+
+从 v1.1.0 开始，可选设置 `spec.compute.agent.dynamicDiscovery: true`（Helm 值 `computeAgentDiscovery`）。默认关闭。先升级配套控制器和安装器并启用采集器。控制器每分钟核对一次当前系统命名空间内带 `compute.douheng.cn/discover` 标记的厂商 DaemonSet，只维护其按节点名称生成的亲和性。名单变化可能触发采集器滚动更新，期间监控可能短暂缺样。无需新增镜像、CRD 或节点标签。离线扩容前须在新节点预载对应架构的采集器镜像，或确保内网仓库可用。采集器使用 IfNotPresent，同标签更新须更换标签或摘要。
+
+首次接入另一厂商、切换 RuntimeClass 或更改采集来源仍需重新运行安装器。若手工限制了采集节点名单，请保持动态发现关闭。关闭开关并升级会恢复安装时的静态名单。既有独立安装的采集器不自动接管。
 
 950DT 也可单独安装 `cmd/dh-compute-agent/daemonset-ascend.yaml`。950DT 模板针对每节点 8 卡，选择标签 node.kubernetes.io/npu.chip.name=Ascend950DT，依赖 ascend RuntimeClass 根据 ASCEND_VISIBLE_DEVICES 注入 0 至 7 号设备，以及 base.list 中的 npu-smi 和驱动库。另从宿主机 /usr/lib64 只读挂载 950DT 所需的 liburma.so.0 和 liburma_common.so.0。采集器可见整机设备，不申请业务卡配额。配置前核对宿主机设备编号与运行时注入规则。
 
