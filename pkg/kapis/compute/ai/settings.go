@@ -268,10 +268,14 @@ func registerSettings(ws *restful.WebService, api client.Client, a auth.Authoriz
 			w.WriteErrorString(503, "读取 AI 配置失败，请联系管理员检查配置")
 			return
 		}
-		if r.QueryParameter("view") == "usage" {
+		if r.QueryParameter("view") == "usage" || r.QueryParameter("view") == "activity" {
 			ns := r.QueryParameter("project")
 			if ns == "" || !slices.Contains(s.Projects, ns) {
 				w.WriteErrorString(403, "项目未开放或无权访问")
+				return
+			}
+			if r.QueryParameter("view") == "activity" {
+				writeActivity(ctx, api, a, ns, w)
 				return
 			}
 			writeUsage(ctx, api, a, ns, w)

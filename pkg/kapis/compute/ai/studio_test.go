@@ -57,6 +57,13 @@ func TestStudio(t *testing.T) {
 		pod.Containers[0].Resources.Requests.Name("huawei.com/npu", "").Value() != 1 {
 		t.Fatal("wrong NPU environment")
 	}
+	version := run().ResourceVersion
+	for _, hours := range []time.Duration{1, 2} {
+		spec["stopAt"] = time.Now().Add(hours * time.Hour).Format(time.RFC3339)
+		if got := run(); got.ResourceVersion != version || *got.Spec.Replicas != 1 {
+			t.Fatal("deadline change touched running deployment")
+		}
+	}
 	spec["stopAt"] = time.Now().Add(-time.Hour).Format(time.RFC3339)
 	if *run().Spec.Replicas != 0 {
 		t.Fatal("not stopped")

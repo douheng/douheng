@@ -76,3 +76,21 @@ func TestAcceleratorAllocations(t *testing.T) {
 		t.Fatalf("unexpected allocations: %+v", resources)
 	}
 }
+
+func TestSharedRegistration(t *testing.T) {
+	const key = "hami.io/node-nvidia-register"
+	n := &v1.Node{ObjectMeta: metav1.ObjectMeta{Annotations: map[string]string{}}, Status: v1.NodeStatus{Allocatable: v1.ResourceList{"nvidia.com/gpu": resource.MustParse("8")}}}
+	for raw, want := range map[string]bool{
+		`[{"id":"a","count":4},{"id":"b","count":4}]`: true,
+		`[{"id":"a","count":4},{"id":"a","count":4}]`: false,
+		`[{"id":"a","count":10}]`:                     false,
+		`[{"id":"a","count":1}]`:                      false,
+		"invalid":                                     false,
+	} {
+		n.Annotations[key] = raw
+		got, ok := acceleratorResource(n, "nvidia.com/gpu", nil)
+		if !ok || got.Partitioned != want || got.Allocatable != 8 {
+			t.Fatalf("%s: %+v", raw, got)
+		}
+	}
+}

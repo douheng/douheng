@@ -45,3 +45,20 @@ class ModelScan(unittest.TestCase):
         report = scan(self.root)
         self.assertEqual([report[k] for k in ('heads','maxContext','dtype','quantization')],
                          [28,2048,'bfloat16','awq'])
+
+    def test_attention_metadata(self):
+        self.weights.write_bytes(b'weights')
+        text = dict(num_attention_heads=32, hidden_size=4096, num_key_value_heads=8,
+                    num_hidden_layers=24)
+        def shape():
+            (self.root / 'config.json').write_text(json.dumps({'text_config': text}))
+            report = scan(self.root)
+            return report['kvHeads'], report['headDim'], report['layers']
+        self.assertEqual(shape(), (8, 128, 24))
+        text['head_dim'] = 96
+        self.assertEqual(shape(), (8, 96, 24))
+        text['kv_lora_rank'] = 512
+        self.assertEqual(shape(), (0, 0, 0))
+        del text['kv_lora_rank']
+        text['num_key_value_heads'] = 7
+        self.assertEqual(shape(), (0, 0, 0))

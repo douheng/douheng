@@ -61,7 +61,7 @@ func TestLifecycle(t *testing.T) {
 		}
 	}
 	pod.Status.Phase = v1.PodSucceeded
-	pod.Status.ContainerStatuses = []v1.ContainerStatus{{State: v1.ContainerState{Terminated: &v1.ContainerStateTerminated{Message: `{"digest":"` + strings.Repeat("a", 64) + `","files":2,"bytes":123}`}}}}
+	pod.Status.ContainerStatuses = []v1.ContainerStatus{{State: v1.ContainerState{Terminated: &v1.ContainerStateTerminated{Message: `{"digest":"` + strings.Repeat("a", 64) + `","files":2,"bytes":123,"weightBytes":120,"kvHeads":8,"heads":32,"headDim":128,"layers":32}`}}}}
 	if err := c.Status().Update(ctx, pod); err != nil {
 		t.Fatal(err)
 	}
@@ -72,6 +72,10 @@ func TestLifecycle(t *testing.T) {
 	get("chat", m)
 	if status(m, "phase") != "Ready" {
 		t.Fatal(m.Object)
+	}
+	shape := m.Object["status"].(map[string]interface{})
+	if shape["kvHeads"] != int64(8) || shape["layers"] != int64(32) || shape["headDim"] != int64(128) {
+		t.Fatal(shape)
 	}
 	if status(m, "localNode") != "worker" {
 		t.Fatal(m.Object)

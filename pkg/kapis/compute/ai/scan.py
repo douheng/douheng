@@ -21,6 +21,20 @@ def scan(base):
         n = text.get(key)
         return n if type(n) is int and 0 < n <= 2**31-1 else 0
 
+    heads = positive('num_attention_heads')
+    hidden = positive('hidden_size')
+    dim = positive('head_dim')
+    if 'head_dim' not in text and heads and hidden % heads == 0:
+        dim = hidden // heads
+    kv = positive('num_key_value_heads')
+    layers = positive('num_hidden_layers')
+    # Report only conventional attention geometry. Compressed or hybrid
+    # caches need engine-specific estimates.
+    if (not heads or not kv or heads % kv or not dim or not layers or
+            any(key in text for key in ('kv_lora_rank', 'linear_num_key_heads',
+                                        'layer_types', 'multi_query_group_num'))):
+        kv = dim = layers = 0
+
     total = count = weight_bytes = 0
     weights = False
     digest = hashlib.sha256()
@@ -62,7 +76,8 @@ def scan(base):
     return dict(weightBytes=weight_bytes, chatTemplate=template, digest=digest.hexdigest(), files=count, bytes=total,
                 dtype=str(text.get('dtype') or text.get('torch_dtype') or config.get('torch_dtype') or '')[:32],
                 quantization=str(quant.get('quant_method') or 'unknown')[:32] if isinstance(quant, dict) else '',
-                maxContext=positive('max_position_embeddings'), heads=positive('num_attention_heads'),
+                maxContext=positive('max_position_embeddings'), heads=heads,
+                kvHeads=kv, headDim=dim, layers=layers,
                 architecture=str(config.get('model_type', 'unknown'))[:100])
 
 

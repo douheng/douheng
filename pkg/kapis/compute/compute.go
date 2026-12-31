@@ -309,7 +309,7 @@ func (h *handler) membership(ctx context.Context, name, node, model string, remo
 
 func shared(n *v1.Node) bool {
 	replicas := n.Labels["nvidia.com/gpu.replicas"]
-	if replicas != "" && replicas != "1" {
+	if (replicas != "" && replicas != "1") || cardusage.HAMiSlots(n) {
 		return true
 	}
 	for k, q := range n.Status.Allocatable {

@@ -81,6 +81,8 @@ func TestSettingsRBAC(t *testing.T) {
 		}
 		return w.Body.String()
 	}
+	call("admin", "GET", "settings?view=activity&project=unopened", "", 403)
+	call("member", "GET", "settings?view=activity&project=demo", "", 403)
 	call("admin", "GET", "settings?view=usage&project=unopened", "", 403)
 	call("member", "GET", "settings?view=usage&project=demo", "", 403)
 	visible := call("reader", "GET", "settings?view=usage&project=demo", "", 200)

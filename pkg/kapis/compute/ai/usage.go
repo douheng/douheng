@@ -20,6 +20,9 @@ func deviceCounts(nodes []v1.Node) map[string]int64 {
 	counts := map[string]int64{}
 	for _, n := range nodes {
 		for k, q := range n.Status.Allocatable {
+			if k == "nvidia.com/gpu" && cardusage.HAMiSlots(&n) {
+				continue
+			}
 			if cardusage.Whole(string(k)) && q.Sign() > 0 {
 				counts[string(k)] += q.Value()
 			}

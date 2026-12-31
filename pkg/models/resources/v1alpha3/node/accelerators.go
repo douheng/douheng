@@ -24,6 +24,7 @@ import (
 
 	v1 "k8s.io/api/core/v1"
 	"k8s.io/apimachinery/pkg/api/resource"
+	"kubesphere.io/kubesphere/pkg/kapis/compute/cardusage"
 )
 
 const nodeAccelerators = "node.kubesphere.io/accelerators"
@@ -72,7 +73,7 @@ func acceleratorResource(node *v1.Node, name v1.ResourceName, requests map[v1.Re
 		device.Kind = "GPU"
 		replicasKey := strings.TrimSuffix(key, ".shared") + ".replicas"
 		replicas, _ := strconv.Atoi(node.Labels[replicasKey])
-		device.Partitioned = key != "nvidia.com/gpu" || replicas > 1
+		device.Partitioned = key != "nvidia.com/gpu" || replicas > 1 || cardusage.HAMiSlots(node)
 	case key == "huawei.com/npu", strings.HasPrefix(key, "huawei.com/Ascend"):
 		device.Kind = "NPU"
 		device.Partitioned = strings.Contains(strings.TrimPrefix(key, "huawei.com/"), "-") || strings.HasSuffix(key, ".shared")

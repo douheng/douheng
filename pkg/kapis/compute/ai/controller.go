@@ -234,6 +234,7 @@ func (c controller) scan(ctx context.Context, o *object, s map[string]interface{
 		Digest, Architecture, Dtype, Quantization string
 		MaxContext, Heads                         int64
 		Bytes, Files, WeightBytes                 int64
+		KVHeads, HeadDim, Layers                  int64
 		ChatTemplate                              bool
 	}
 	if term == nil || json.Unmarshal([]byte(term.Message), &report) != nil || len(report.Digest) != 64 {
@@ -265,6 +266,9 @@ func (c controller) scan(ctx context.Context, o *object, s map[string]interface{
 		s["dtype"], s["quantization"] = report.Dtype, report.Quantization
 		s["maxContext"], s["heads"] = report.MaxContext, report.Heads
 		s["weightBytes"] = report.WeightBytes
+		if report.KVHeads > 0 && report.HeadDim > 0 && report.Layers > 0 && report.Heads > 0 && report.Heads%report.KVHeads == 0 {
+			s["kvHeads"], s["headDim"], s["layers"] = report.KVHeads, report.HeadDim, report.Layers
+		}
 		s["chatTemplate"] = report.ChatTemplate
 	}
 	if want := str(o, "sha256"); want != "" && want != report.Digest {

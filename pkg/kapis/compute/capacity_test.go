@@ -93,3 +93,17 @@ func TestStudioOptions(t *testing.T) {
 		t.Fatalf("unexpected options %+v", got)
 	}
 }
+
+func TestRegisteredSharesAreNotWholeCards(t *testing.T) {
+	n := v1.Node{ObjectMeta: meta.ObjectMeta{Name: "shared", Labels: map[string]string{poolKey: "p", modelKey: "gpu"}, Annotations: map[string]string{
+		"hami.io/node-nvidia-register": `[{"id":"GPU-1","count":8}]`,
+	}}, Status: v1.NodeStatus{Allocatable: v1.ResourceList{"nvidia.com/gpu": resource.MustParse("8")}, Conditions: []v1.NodeCondition{{Type: v1.NodeReady, Status: v1.ConditionTrue}}}}
+	rows := capacityRows([]v1.Node{n}, nil, map[string]pool{"p": {Enabled: true}})
+	if !shared(&n) || len(rows) != 1 || rows[0].Eligible != 0 || rows[0].SinglePodMax != 0 {
+		t.Fatal(rows)
+	}
+	delete(n.Annotations, "hami.io/node-nvidia-register")
+	if shared(&n) || capacityRows([]v1.Node{n}, nil, map[string]pool{"p": {Enabled: true}})[0].Eligible != 8 {
+		t.Fatal("ordinary node affected")
+	}
+}
