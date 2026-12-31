@@ -56,20 +56,25 @@ jobs:
                 local cid
                 cid=$(docker run -d --network none "$image:$arch")
                 for attempt in {1..15}; do
-                  if docker logs "$cid" | jq -e '.at' >/dev/null; then break; fi
+                  if docker logs "$cid" | jq -se '.[0].at' >/dev/null; then break; fi
                   sleep 1
                 done
-                docker logs "$cid" | jq -e '.at'
+                docker logs "$cid" | jq -se '.[0].at'
                 docker rm -f "$cid" ;;
-              *) timeout 30 docker run --rm --network none "$image:$arch" --help >/dev/null ;;
+              *)
+                # Both binaries read the cluster config before parsing --help.
+                echo '{}' > "$RUNNER_TEMP/kubesphere.yaml"
+                timeout 30 docker run --rm --network none \
+                  -v "$RUNNER_TEMP/kubesphere.yaml:/etc/kubesphere/kubesphere.yaml:ro" \
+                  "$image:$arch" --help >/dev/null ;;
             esac
             if [[ "$GITHUB_EVENT_NAME" != pull_request ]]; then
               docker save "$image:$arch" | gzip -1 > "$RUNNER_TEMP/images/$image-$arch.tar.gz"
             fi
           }
+          build dh-compute-agent cmd/dh-compute-agent/Dockerfile
           build dh-apiserver build/Dockerfile.douheng --target apiserver
           build dh-controller-manager build/Dockerfile.douheng --target controller-manager
-          build dh-compute-agent cmd/dh-compute-agent/Dockerfile
       - uses: actions/upload-artifact@v6
         if: github.event_name != 'pull_request'
         with:
