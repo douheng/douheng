@@ -52,7 +52,16 @@ jobs:
               --build-arg GIT_COMMIT="$GITHUB_SHA" -f "$file" -t "$image:$arch" "$@" .
             test "$(docker inspect --format '{{.Os}}/{{.Architecture}}' "$image:$arch")" = "linux/$arch"
             case "$image" in
-              *) docker run --rm --network none "$image:$arch" --help >/dev/null ;;
+              dh-compute-agent)
+                local cid
+                cid=$(docker run -d --network none "$image:$arch")
+                for attempt in {1..15}; do
+                  if docker logs "$cid" | jq -e '.at' >/dev/null; then break; fi
+                  sleep 1
+                done
+                docker logs "$cid" | jq -e '.at'
+                docker rm -f "$cid" ;;
+              *) timeout 30 docker run --rm --network none "$image:$arch" --help >/dev/null ;;
             esac
             if [[ "$GITHUB_EVENT_NAME" != pull_request ]]; then
               docker save "$image:$arch" | gzip -1 > "$RUNNER_TEMP/images/$image-$arch.tar.gz"
